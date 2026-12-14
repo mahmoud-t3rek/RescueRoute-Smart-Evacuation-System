@@ -1,9 +1,9 @@
 {
-  "name": "safexit",
+  "name": "rescueroute-smart-evacuation-system",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "SafeExit – Emergency Evacuation Simulator (BFS vs Dijkstra pathfinding demo)",
+  "description": "RescueRoute – Smart Evacuation System (BFS vs Dijkstra pathfinding demo)",
   "scripts": {
     "test": "node --test tests/algorithms.test.mjs"
   }

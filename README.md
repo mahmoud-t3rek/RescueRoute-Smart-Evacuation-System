@@ -1,4 +1,4 @@
-# SafeExit – Emergency Evacuation Simulator
+# RescueRoute – Smart Evacuation System
 
 An interactive simulation of a single-floor building evacuation, built to
 demonstrate and compare two classic pathfinding algorithms: **BFS** and
@@ -6,7 +6,7 @@ demonstrate and compare two classic pathfinding algorithms: **BFS** and
 
 ## 1. Overview
 
-SafeExit models a 12×12 building floor as a grid. The user can draw walls,
+RescueRoute models a 12×12 building floor as a grid. The user can draw walls,
 smoke zones, fire zones, emergency exits, and place people who need to
 evacuate. The app shows **two full-size maps side by side** — one for BFS,
 one for Dijkstra — both editing the same shared building, so drawing on
