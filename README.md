@@ -1,171 +1,166 @@
-# RescueRoute – Smart Evacuation System
+# RescueRoute – نظام إخلاء ذكي
 
-An interactive simulation of a single-floor building evacuation, built to
-demonstrate and compare two classic pathfinding algorithms: **BFS** and
-**Dijkstra**.
+محاكاة تفاعلية لإخلاء مبنى من طابق واحد أثناء حالة طوارئ، صُممت لعرض
+ومقارنة خوارزميتين كلاسيكيتين من خوارزميات إيجاد المسار: **BFS** و **Dijkstra**.
 
-## 1. Overview
+## 1. نظرة عامة
 
-RescueRoute models a 12×12 building floor as a grid. The user can draw walls,
-smoke zones, fire zones, emergency exits, and place people who need to
-evacuate. The app shows **two full-size maps side by side** — one for BFS,
-one for Dijkstra — both editing the same shared building, so drawing on
-either one updates both instantly. Running the comparison highlights each
-algorithm's own route on its own map and reports its real, measured stats.
-Clicking "Start Evacuation" computes each person's best (Dijkstra) route and
-animates everyone walking to safety on both maps at once.
+يُمثِّل RescueRoute طابق مبنى على هيئة شبكة 12×12. يمكن للمستخدم رسم
+الجدران، ومناطق الدخان، ومناطق النار، ومخارج الطوارئ، ووضع الأشخاص الذين
+يحتاجون للإخلاء. يعرض التطبيق **خريطتين كاملتي الحجم جنبًا إلى جنب** — واحدة
+لـ BFS وأخرى لـ Dijkstra — وكلتاهما تعدِّلان نفس المبنى المشترك، فالرسم على
+إحداهما يُحدِّث الأخرى فورًا. تشغيل المقارنة يُبرز مسار كل خوارزمية على
+خريطتها الخاصة، ويعرض إحصائياتها الحقيقية المُقاسة فعليًا. أما الضغط على
+"بدء الإخلاء" فيحسب لكل شخص أفضل مسار (عبر Dijkstra) ويُحرِّك الجميع نحو
+بر الأمان على الخريطتين معًا.
 
-## 2. Problem being solved
+## 2. المشكلة التي يحلها المشروع
 
-During an emergency, not every path out of a building is equally safe or
-equally fast. Some paths are short but pass through smoke (slow, dangerous);
-others are longer but clear. The project answers two related questions:
+أثناء الطوارئ، ليست كل الطرق للخروج من المبنى متساوية في الأمان أو السرعة.
+بعض المسارات قصيرة لكنها تمر عبر الدخان (بطيئة وخطيرة)؛ وأخرى أطول لكنها
+خالية من المخاطر. يجيب المشروع عن سؤالين مرتبطين:
 
-1. **What is the fewest number of steps** to reach an exit? (BFS)
-2. **What is the safest/cheapest route**, accounting for the extra risk of
-   walking through smoke? (Dijkstra)
+1. **ما أقل عدد من الخطوات** للوصول إلى مخرج؟ (BFS)
+2. **ما أكثر مسار أمانًا/أقل تكلفة**، مع احتساب الخطر الإضافي الناتج عن
+   المرور عبر الدخان؟ (Dijkstra)
 
-## 3. Algorithms used
+## 3. الخوارزميات المستخدمة
 
-Both algorithms are implemented from scratch in vanilla JavaScript
-(`src/algorithms/bfs.js`, `src/algorithms/dijkstra.js`) and operate on the
-exact same grid and starting position.
+كلتا الخوارزميتين مُنفَّذتان من الصفر بلغة JavaScript الخالصة
+(`src/algorithms/bfs.js`، `src/algorithms/dijkstra.js`) وتعملان على نفس
+الشبكة ونفس نقطة البداية تمامًا.
 
-### BFS (Breadth-First Search)
+### خوارزمية BFS (البحث بالاتساع أولًا)
 
-BFS explores the grid outward, one "ring" of distance at a time, using a
-queue. Because every walkable cell (including smoke) is treated as equally
-costly, the first time BFS reaches an exit, that is guaranteed to be the path
-with the **fewest number of steps**. BFS does not know or care that smoke is
-dangerous — it just counts moves.
+تستكشف BFS الشبكة طبقة بُعد تلو الأخرى باستخدام طابور (Queue). بما أن كل
+خلية قابلة للمشي فيها (بما في ذلك الدخان) تُعامَل بنفس التكلفة، فإن أول
+مرة تصل فيها BFS إلى مخرج تكون هذه هي **أقل عدد من الخطوات** مضمونًا.
+BFS لا "تعرف" ولا "تهتم" بأن الدخان خطير — هي فقط تحسب عدد الحركات.
 
-- Blocked cells: walls, fire.
-- Walkable cells: empty, smoke (same cost as empty).
+- الخلايا المحجوبة: الجدران والنار.
+- الخلايا القابلة للمرور: الخلية الفارغة والدخان (بنفس تكلفة الخلية الفارغة).
 
-### Dijkstra's Algorithm
+### خوارزمية Dijkstra
 
-Dijkstra also explores outward from the start, but instead of a plain queue
-it uses a **priority queue (min-heap)** ordered by total accumulated cost.
-Each cell has a cost to step into:
+تستكشف Dijkstra أيضًا من نقطة البداية إلى الخارج، لكنها بدلًا من طابور
+عادي تستخدم **طابور أولوية (Min-Heap)** مرتبًا حسب التكلفة الإجمالية
+المتراكمة. لكل خلية تكلفة للدخول إليها:
 
-- Empty cell: cost `1`
-- Smoke cell: cost `5` (dangerous, but not deadly — still walkable)
-- Wall / fire: blocked (infinite cost, never entered)
+- خلية عادية: التكلفة `1`
+- خلية دخان: التكلفة `5` (خطيرة لكنها ليست قاتلة — لا تزال قابلة للمرور)
+- جدار / نار: محجوبة تمامًا (تكلفة لا نهائية، لا يتم الدخول إليها أبدًا)
 
-Because the priority queue always expands the cheapest known node next, the
-**first exit popped from the queue is guaranteed to be the lowest-total-cost
-reachable exit** — even if a cheaper exit is physically farther away in
-number of steps. This is what lets Dijkstra correctly prefer a longer route
-that avoids smoke over a shorter route that goes through it.
+بما أن طابور الأولوية يُوسِّع دائمًا أرخص عقدة معروفة، فإن **أول مخرج يُستخرج
+من الطابور يكون مضمونًا بأنه أقل مخرج تكلفةً إجماليةً يمكن الوصول إليه** —
+حتى لو كان هناك مخرج أرخص بعيدًا فعليًا من حيث عدد الخطوات. وهذا ما يجعل
+Dijkstra تُفضِّل بحق مسارًا أطول يتجنب الدخان على مسار أقصر يمر خلاله.
 
-### BFS vs Dijkstra — the key difference
+### الفرق الجوهري بين BFS و Dijkstra
 
 | | BFS | Dijkstra |
 |---|---|---|
-| Optimizes for | Fewest steps | Lowest total cost |
-| Smoke cost | Same as empty cell | 5x an empty cell |
-| Can it prefer a longer path? | No | Yes, if it's cheaper |
-| Data structure | Simple queue | Priority queue (min-heap) |
+| تُحسِّن من أجل | أقل عدد خطوات | أقل تكلفة إجمالية |
+| تكلفة الدخان | مثل الخلية العادية | 5 أضعاف الخلية العادية |
+| هل تُفضِّل مسارًا أطول؟ | لا | نعم، إذا كان أرخص |
+| بنية البيانات المستخدمة | طابور عادي (Queue) | طابور أولوية (Min-Heap) |
 
-Both algorithms:
-- Treat walls and fire as impassable.
-- Support multiple exits and automatically pick the best reachable one.
-- Report actual, measured statistics — visited cell count, path length,
-  total cost, and execution time (via `performance.now()`) — never
-  hardcoded numbers.
+كلتا الخوارزميتين:
+- تتعاملان مع الجدران والنار كعائق لا يمكن عبوره.
+- تدعمان تعدد المخارج وتختاران تلقائيًا أفضل مخرج يمكن الوصول إليه.
+- تُبلِّغان بإحصائيات حقيقية مُقاسة فعليًا — عدد الخلايا المزارة، وطول
+  المسار، والتكلفة الإجمالية، وزمن التنفيذ (عبر `performance.now()`) —
+  وليست أرقامًا ثابتة أو وهمية.
 
-## 4. Project structure
+## 4. هيكل المشروع
 
 ```
 safexit/
-├── index.html              # App shell + layout
-├── package.json            # Test script
+├── index.html              # هيكل الصفحة الرئيسي
+├── package.json            # أمر تشغيل الاختبارات
 ├── README.md
-├── assets/css/style.css    # Styling (RTL, Cairo font, olive/green theme)
+├── assets/css/style.css    # التنسيقات (واجهة RTL، خط Cairo، لوحة ألوان زيتوني/أخضر)
 ├── src/
 │   ├── algorithms/
-│   │   ├── bfs.js           # BFS pathfinding
-│   │   └── dijkstra.js      # Dijkstra pathfinding (min-heap based)
+│   │   ├── bfs.js           # خوارزمية BFS
+│   │   └── dijkstra.js      # خوارزمية Dijkstra (باستخدام Min-Heap)
 │   ├── core/
-│   │   ├── grid.js          # Grid model, placement rules, default scenario
-│   │   └── simulation.js    # Route planning + evacuation animation loop
+│   │   ├── grid.js          # نموذج الشبكة، قواعد الوضع، السيناريو الافتراضي
+│   │   └── simulation.js    # حساب المسارات + حلقة تحريك الإخلاء
 │   ├── ui/
-│   │   └── renderer.js      # DOM rendering + draw/drag interactions
-│   └── main.js              # Wires UI events to grid/simulation/algorithms
+│   │   └── renderer.js      # رسم DOM + تفاعلات الرسم بالسحب
+│   └── main.js              # ربط أحداث الواجهة بالشبكة والمحاكاة والخوارزميات
 └── tests/
-    └── algorithms.test.mjs  # Automated tests (Node's built-in test runner)
+    └── algorithms.test.mjs  # اختبارات تلقائية (باستخدام مُشغِّل اختبارات Node المدمج)
 ```
 
-Algorithm logic is fully decoupled from rendering: `bfs.js` and `dijkstra.js`
-only depend on a plain `{ rows, cols, cells }` object and plain
-`{ row, col }` points, which is what makes them directly unit-testable.
+منطق الخوارزميات منفصل تمامًا عن الرسم: يعتمد كلٌّ من `bfs.js` و
+`dijkstra.js` فقط على كائن بسيط بالشكل `{ rows, cols, cells }` ونقاط بسيطة
+بالشكل `{ row, col }`، وهذا ما يجعلهما قابلتين للاختبار المباشر بسهولة.
 
-## 5. How to run the project
+## 5. كيفية تشغيل المشروع
 
-No build step or server is required — it's plain HTML/CSS/JS with ES
-modules. Because browsers block `fetch`/module loading from `file://` URLs,
-serve the folder with any static server, for example:
+لا حاجة لأي خطوة بناء (build) أو خادم خاص — المشروع HTML/CSS/JS خالص باستخدام
+ES Modules. وبما أن المتصفحات تمنع تحميل الوحدات (modules) من مسارات
+`file://` مباشرة، شغِّل المجلد عبر أي خادم بسيط، مثل:
 
 ```bash
 cd safexit
 npx serve .
-# or
+# أو
 python -m http.server 8000
 ```
 
-Then open the printed local URL (e.g. `http://localhost:3000` or
-`http://localhost:8000`) in a browser.
+ثم افتح الرابط المحلي الذي يظهر في الطرفية (مثل `http://localhost:3000`
+أو `http://localhost:8000`) في المتصفح.
 
-## 6. How to run the tests
+## 6. كيفية تشغيل الاختبارات
 
 ```bash
 cd safexit
 npm test
-# or directly:
+# أو مباشرة:
 node --test tests/algorithms.test.mjs
 ```
 
-The tests cover:
-- BFS finding the shortest path by step count.
-- Dijkstra finding the minimum-cost path.
-- Both algorithms correctly reporting unreachable destinations.
-- Both algorithms avoiding walls and fire.
-- Dijkstra preferring a longer, cheaper route over a shorter, smoke-filled one.
-- Multiple exits being handled correctly (lowest-cost reachable exit wins).
+تغطي الاختبارات:
+- إيجاد BFS لأقصر مسار من حيث عدد الخطوات.
+- إيجاد Dijkstra للمسار الأقل تكلفة.
+- إبلاغ كلتا الخوارزميتين بشكل صحيح عند تعذُّر الوصول إلى الوجهة.
+- تجنُّب كلتا الخوارزميتين للجدران والنار.
+- تفضيل Dijkstra لمسار أطول وأرخص على مسار أقصر مليء بالدخان.
+- التعامل الصحيح مع تعدد المخارج (يفوز المخرج الأقل تكلفة قابلة للوصول).
 
-## 7. Controls
+## 7. عناصر التحكم
 
-**Editing toolbar** (click a tool, then click or click-and-drag on *either*
-map — both stay in sync since they share the same building):
+**شريط أدوات التحرير** (اختر أداة، ثم اضغط أو اسحب على *أي من* الخريطتين —
+تبقيان متزامنتين لأنهما تشتركان في نفس المبنى):
 
-| Tool | Effect |
+| الأداة | التأثير |
 |---|---|
-| 🧱 Wall | Impassable obstacle |
-| 💨 Smoke | Walkable but costly for Dijkstra (cost 5) |
-| 🔥 Fire | Impassable, dangerous |
-| 🧍 Person | Places someone who needs to evacuate |
-| 🚪 Exit | Marks an emergency exit |
-| 🧹 Eraser | Clears a cell back to empty |
+| 🧱 جدار | عائق لا يمكن عبوره |
+| 💨 دخان | قابل للمرور لكنه مكلف لـ Dijkstra (تكلفة 5) |
+| 🔥 نار | عائق خطير لا يمكن عبوره |
+| 🧍 شخص | يضع شخصًا بحاجة للإخلاء |
+| 🚪 مخرج | يُحدِّد مخرج طوارئ |
+| 🧹 ممحاة | يُعيد الخلية إلى حالتها الفارغة |
 
-Invalid placements are blocked automatically — for example, you cannot draw
-a wall over an existing exit, or place terrain on top of a person.
+يتم منع عمليات الوضع غير الصحيحة تلقائيًا — فمثلًا لا يمكنك رسم جدار فوق
+مخرج موجود، أو وضع عائق فوق شخص.
 
-**Action buttons:**
+**أزرار الإجراءات:**
 
-- **▶ Start Evacuation** – Computes each person's best (Dijkstra) route to
-  their closest-by-cost exit and animates everyone walking it on both maps.
-- **⏸ Pause** – Freezes the animation in place.
-- **⟲ Reset** – Stops the simulation and returns everyone to their starting
-  position.
-- **⚖ Run Comparison** – Runs BFS and Dijkstra from the first person's
-  current position, highlights each algorithm's route on its own map, and
-  fills in its stats panel (visited cells / path length / total cost /
-  execution time).
-- **📂 Default Scenario** – Reloads the built-in scenario (5 people, 2
-  exits, walls, a fire zone, several smoke patches).
-- **🗑 Clear Map** – Empties the entire grid.
+- **▶ بدء الإخلاء** – يحسب لكل شخص أفضل مسار (عبر Dijkstra) نحو أرخص مخرج
+  بالنسبة له، ويحرِّك الجميع على كلتا الخريطتين.
+- **⏸ إيقاف مؤقت** – يُجمِّد الحركة في مكانها.
+- **⟲ إعادة تعيين** – يوقف المحاكاة ويعيد الجميع إلى موضعهم الأصلي.
+- **⚖ تشغيل المقارنة** – يُشغِّل BFS و Dijkstra من موقع أول شخص، ويُبرز
+  مسار كل خوارزمية على خريطتها الخاصة، ويملأ إحصائياتها (الخلايا المزارة /
+  طول المسار / التكلفة الإجمالية / زمن التنفيذ).
+- **📂 السيناريو الافتراضي** – يُعيد تحميل السيناريو المدمج (5 أشخاص،
+  مخرجان، جدران، منطقة نار، عدة مناطق دخان).
+- **🗑 مسح الخريطة** – يُفرِّغ الشبكة بالكامل.
 
-**Statistics panel** shows total/evacuated/remaining/unreachable people,
-updated live as the simulation runs. People are drawn as a small two-tone
-figure (head + body) colored by status: olive = waiting, blue = moving,
-grey = evacuated, red = unreachable.
+**لوحة الإحصائيات** تعرض إجمالي الأشخاص / من تم إخلاؤهم / المتبقين / من
+تعذَّر الوصول إليهم، وتُحدَّث لحظيًا أثناء تشغيل المحاكاة. يُرسَم كل شخص
+كشكل صغير ثنائي اللون (رأس وجسم) مُلوَّن حسب حالته: زيتوني = ينتظر، أزرق =
+يتحرك، رمادي = تم إخلاؤه، أحمر = تعذَّر الوصول إليه.
