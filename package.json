@@ -1,0 +1,10 @@
+{
+  "name": "safexit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SafeExit – Emergency Evacuation Simulator (BFS vs Dijkstra pathfinding demo)",
+  "scripts": {
+    "test": "node --test tests/algorithms.test.mjs"
+  }
+}

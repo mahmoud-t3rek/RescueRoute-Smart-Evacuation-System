@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeExit – محاكي الإخلاء الطارئ</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div>
+        <h1>SafeExit – محاكي الإخلاء الطارئ</h1>
+        <p>محاكاة تفاعلية لإخلاء مبنى من طابق واحد أثناء حالة طوارئ، مع مقارنة حية بين خوارزميتي BFS وDijkstra لإيجاد أفضل مسار نجاة.</p>
+      </div>
+      <div class="status-pill" id="simStatus">الحالة: جاهز</div>
+    </header>
+
+    <section class="card">
+      <h2>أدوات التحرير</h2>
+      <div class="toolbar" id="toolbar">
+        <button class="tool-btn" data-tool="wall">🧱 جدار</button>
+        <button class="tool-btn" data-tool="smoke">💨 دخان</button>
+        <button class="tool-btn" data-tool="fire">🔥 نار</button>
+        <button class="tool-btn" data-tool="person">🧍 شخص</button>
+        <button class="tool-btn" data-tool="exit">🚪 مخرج</button>
+        <button class="tool-btn" data-tool="eraser">🧹 ممحاة</button>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="btnStart">▶ بدء الإخلاء</button>
+        <button class="btn btn-secondary" id="btnPause">⏸ إيقاف مؤقت</button>
+        <button class="btn btn-secondary" id="btnReset">⟲ إعادة تعيين</button>
+        <button class="btn btn-secondary" id="btnCompare">⚖ تشغيل المقارنة</button>
+        <button class="btn btn-secondary" id="btnLoadDefault">📂 السيناريو الافتراضي</button>
+        <button class="btn btn-danger" id="btnClear">🗑 مسح الخريطة</button>
+      </div>
+      <p class="hint">الرسم على أي من الخريطتين أدناه يُحدَّث على الاثنتين معًا، فهما نفس المبنى.</p>
+    </section>
+
+    <section class="card">
+      <div class="dual-grid-layout">
+        <div class="algo-panel" data-panel="bfs">
+          <div class="algo-panel-header">
+            <span class="status-pill status-pill--sm" data-stat="status">جاهز</span>
+            <span class="algo-badge">BFS — أقل عدد خطوات <span class="algo-badge-circle">B</span></span>
+          </div>
+          <div class="grid-wrap">
+            <div class="grid" id="gridBfs"></div>
+          </div>
+          <dl class="algo-stats">
+            <div><dt>الخلايا المزارة</dt><dd data-stat="visited">—</dd></div>
+            <div><dt>طول المسار</dt><dd data-stat="length">—</dd></div>
+            <div><dt>التكلفة الإجمالية</dt><dd data-stat="cost">—</dd></div>
+            <div><dt>زمن التنفيذ</dt><dd data-stat="time">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="algo-panel" data-panel="dijkstra">
+          <div class="algo-panel-header">
+            <span class="status-pill status-pill--sm" data-stat="status">جاهز</span>
+            <span class="algo-badge">Dijkstra — أقل تكلفة <span class="algo-badge-circle">D</span></span>
+          </div>
+          <div class="grid-wrap">
+            <div class="grid" id="gridDijkstra"></div>
+          </div>
+          <dl class="algo-stats">
+            <div><dt>الخلايا المزارة</dt><dd data-stat="visited">—</dd></div>
+            <div><dt>طول المسار</dt><dd data-stat="length">—</dd></div>
+            <div><dt>التكلفة الإجمالية</dt><dd data-stat="cost">—</dd></div>
+            <div><dt>زمن التنفيذ</dt><dd data-stat="time">—</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <div class="bottom-row">
+      <section class="card" id="statsCard">
+        <h2>إحصائيات الإخلاء</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="value" data-stat="total">0</span>
+            <span class="label">إجمالي الأشخاص</span>
+          </div>
+          <div class="stat-box">
+            <span class="value" data-stat="evacuated">0</span>
+            <span class="label">تم إخلاؤهم</span>
+          </div>
+          <div class="stat-box">
+            <span class="value" data-stat="remaining">0</span>
+            <span class="label">المتبقون</span>
+          </div>
+          <div class="stat-box">
+            <span class="value" data-stat="unreachable">0</span>
+            <span class="label">لا يمكن الوصول إليهم</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>دليل الرموز</h2>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:#4a4f42"></span> جدار (معيق)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#9a9a93"></span> دخان (تكلفة أعلى)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#d9704f"></span> نار (ممنوع العبور)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3f7a53"></span> مخرج طوارئ</div>
+          <div class="legend-item"><span class="legend-person-preview"><span class="person person--waiting"></span></span> شخص بحاجة للإخلاء</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#fff;box-shadow:0 0 0 2px #2f3b26;border-radius:50%"></span> نقطة بداية المقارنة</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3b6fd1"></span> مسار BFS</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#d19a3b"></span> مسار Dijkstra</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
